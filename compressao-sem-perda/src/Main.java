@@ -2,9 +2,12 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
+
         int opcao;
+
         do {
             mostrarMenu();
             opcao = lerOpcao(input);
@@ -21,6 +24,15 @@ public class Main {
                     break;
                 case 4:
                     Bonus.executar();
+                    break;
+                case 5:
+                    executarLZW(input);
+                    break;
+                case 6:
+                    executarHuffmanAdaptativo(input);
+                    break;
+                case 7:
+                    executarArithmeticCoding(input);
                     break;
                 case 0:
                     System.out.println("Encerrando o programa...");
@@ -42,6 +54,9 @@ public class Main {
         System.out.println("2 - Shannon-Fano");
         System.out.println("3 - Huffman");
         System.out.println("4 - Comparacao bonus");
+        System.out.println("5 - LZW");
+        System.out.println("6 - Huffman Adaptativo");
+        System.out.println("7 - Arithmetic Coding");
         System.out.println("0 - Sair");
         System.out.print("Escolha uma opcao: ");
     }
@@ -59,6 +74,7 @@ public class Main {
 
     private static void executarRLE(Scanner input) {
         String texto = lerTexto(input);
+
         String textoComprimido = RLE.comprimir(texto);
         String textoDescomprimido = RLE.descomprimir(textoComprimido);
 
@@ -72,7 +88,9 @@ public class Main {
 
     private static void executarShannonFano(Scanner input) {
         String texto = lerTexto(input);
+
         ShannonFano.Resultado resultado = ShannonFano.comprimir(texto);
+
         System.out.println("\n===== SHANNON-FANO =====");
         System.out.println("Texto original: " + texto);
         System.out.println("Tamanho original: " + texto.length() + " caracteres");
@@ -86,6 +104,7 @@ public class Main {
 
     private static void executarHuffman(Scanner input) {
         String texto = lerTexto(input);
+
         Huffman.Resultado resultado = Huffman.comprimir(texto);
 
         System.out.println("\n===== HUFFMAN =====");
@@ -101,6 +120,57 @@ public class Main {
 
         System.out.println("Texto codificado: " + resultado.getTextoCodificado());
         System.out.println("Tamanho codificado: " + resultado.getTextoCodificado().length() + " bits");
+    }
+
+    private static void executarLZW(Scanner input) {
+        String texto = lerTexto(input);
+
+        LZW.Resultado resultado = LZW.comprimir(texto);
+
+        System.out.println("\n===== LZW =====");
+        System.out.println("Texto original: " + texto);
+        System.out.println("Sequencia de codigos: " + resultado.getCodigos());
+        System.out.println("Tamanho do dicionario final: " + resultado.getTamanhoDicionarioFinal());
+        System.out.println("Texto reconstruido: " + resultado.getTextoReconstruido());
+    }
+
+    private static void executarHuffmanAdaptativo(Scanner input) {
+        String texto = lerTexto(input);
+
+        HuffmanAdaptativo.Resultado resultado = HuffmanAdaptativo.comprimir(texto);
+        Huffman.Resultado resultadoEstatico = Huffman.comprimir(texto);
+
+        System.out.println("\n===== HUFFMAN ADAPTATIVO =====");
+        System.out.println("Texto original: " + texto);
+        System.out.println("Sequencia de bits produzida: " + resultado.getBitsProduzidos());
+        System.out.println("Quantidade de bits gerados: " + resultado.getQuantidadeBits());
+        System.out.println("Tamanho da arvore ao final: " + resultado.getTamanhoArvore());
+        System.out.println("Texto reconstruido: " + resultado.getTextoReconstruido());
+
+        System.out.println("\nComparacao com Huffman estatico:");
+        System.out.println("Bits Huffman Adaptativo: " + resultado.getQuantidadeBits());
+        System.out.println("Bits Huffman Estatico: " + resultadoEstatico.getTextoCodificado().length());
+    }
+
+    private static void executarArithmeticCoding(Scanner input) {
+        String texto = lerTexto(input);
+
+        ArithmeticCoding.Resultado resultado = ArithmeticCoding.comprimir(texto);
+
+        System.out.println("\n===== ARITHMETIC CODING =====");
+        System.out.println("Texto original: " + texto);
+
+        imprimirFrequencias(resultado.getFrequencias());
+
+        System.out.println("Intervalos acumulados:");
+        for (Map.Entry<Character, ArithmeticCoding.Intervalo> entrada : resultado.getIntervalos().entrySet()) {
+            System.out.println("'" + entrada.getKey() + "': " + entrada.getValue());
+        }
+
+        System.out.println("Intervalo final: [" + resultado.getIntervaloBaixo() + ", " + resultado.getIntervaloAlto() + ")");
+        System.out.println("Valor final escolhido: " + resultado.getValorFinal());
+        System.out.println("Tamanho estimado em bits: " + resultado.getTamanhoEstimadoBits());
+        System.out.println("Texto reconstruido: " + resultado.getTextoReconstruido());
     }
 
     private static void imprimirFrequencias(Map<Character, Integer> frequencias) {
